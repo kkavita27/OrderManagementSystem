@@ -12,3 +12,19 @@ spring:
     version: 1.0
     name: OrderService
     environment: qa
+
+  server:
+    servlet:
+      context-path: /api/v1
+
+ #security-config
+  security:
+    user:
+      name: kavita
+      password: kavita123#
+
+  logging:
+    level:
+      org:
+        springframework:
+          security: TRACE

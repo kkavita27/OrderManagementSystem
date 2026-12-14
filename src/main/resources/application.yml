@@ -24,7 +24,21 @@ spring:
         hibernate:
            ddl-auto: update
         show-sql: true
-#     h2:
+# when we are defining the backend system, we structure it like this.
+#To maintain the versioning, in future if I have to move to the past api version.
+#I can move. You can keep old and new api version, called as resource allocation.
+     server:
+       servlet:
+         context-path: /api/v1
+     #security-config
+     spring:
+       security:
+         user:
+           name: kavita
+           password: kavita123#
+
+
+  #     h2:
 #        console:
 #          enabled: true
 #          path: /h2-console # Optional: custom path for the console
