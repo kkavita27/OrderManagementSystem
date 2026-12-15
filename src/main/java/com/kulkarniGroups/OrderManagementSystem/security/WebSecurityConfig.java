@@ -1,4 +1,4 @@
-package com.kulkarniGroups.OrderManagementSystem.config;
+package com.kulkarniGroups.OrderManagementSystem.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -6,10 +6,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -34,11 +33,8 @@ public class WebSecurityConfig {
 
     private final PasswordEncoder passwordEncoder;
 
-    public WebSecurityConfig(PasswordEncoder passwordEncoder) {
-        this.passwordEncoder = passwordEncoder;
-    }
 
-//    @Bean
+    //    @Bean
 //    public SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity) throws Exception {
 //
 //
@@ -77,8 +73,9 @@ public class WebSecurityConfig {
             return httpSecurity.build();
         }
 
-        //In memory users
-        @Bean
+        //In memory users - DAO AuthenticationUser will call this method, which has in memory users.
+        //Inn order to use the users details from db, commenting the below for now.
+//        @Bean
         public UserDetailsService userDetailsService() {
 
             UserDetails admin = User.builder()
@@ -94,6 +91,7 @@ public class WebSecurityConfig {
                     .build();
 
             return new InMemoryUserDetailsManager(admin, user);
+            //InMemoryUserDetailsManager - in build method. This method implements UserDetailsManager and internally calls loadUserByUsername method.
         }
 
 
