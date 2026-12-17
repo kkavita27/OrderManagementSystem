@@ -139,3 +139,10 @@ Hands-on:
  In case container is stopped, run :
  - docker start postgres-db
 
+
+ ---------------------------------------------------------------------------------------------------------------------
+
+ In User entity: builder pattern is used.
+ When there are a lot of parameters, builder pattern can be used.
+
+

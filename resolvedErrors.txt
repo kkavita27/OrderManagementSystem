@@ -30,3 +30,169 @@ To resolve this error, commented below line.
 //        }
 //        what is the reason behind removing order.isEmpty block ?
 //        Because in a Thymeleaf MVC flow, the controller method must return a view name, not response data.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+APPLICATION FAILED TO START
+Description:
+Parameter 0 of constructor in com.kulkarniGroups.OrderManagementSystem.security.AuthService required a bean of
+type 'org.springframework.security.authentication.AuthenticationManager' that could not be found.
+
+This error means Spring Boot is unable to find an AuthenticationManager bean to inject into your AuthService constructor.
+
+Since you're implementing Spring Security with database-backed authentication, you need to expose AuthenticationManager as a Spring bean.
+1. Add this to your SecurityConfig.java
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/orders").permitAll()
+                .requestMatchers("/createorder", "/updateorder/**", "/deleteorder/**")
+                .hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .formLogin(Customizer.withDefaults());
+
+        return http.build();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration) throws Exception {
+
+        return configuration.getAuthenticationManager();
+    }
+}
+
+2. Why do we need this bean?
+Your AuthService probably has something like:
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final AuthenticationManager authenticationManager;
+
+}
+
+Here's what happens:
+1. Spring starts your application.
+2. It tries to create AuthService.
+3. Constructor injection asks Spring for an AuthenticationManager.
+4. Spring cannot find one.
+5. Application startup fails.
+By defining the @Bean, you're explicitly telling Spring to expose an AuthenticationManager for dependency injection.
+3. How does authentication work?
+When you call:
+authenticationManager.authenticate(
+    new UsernamePasswordAuthenticationToken(username, password)
+);
+
+
+Spring Security delegates authentication to the configured authentication provider, which can use your UserDetailsService and PasswordEncoder to validate database users.
+
+One important thing: Make sure you also have these beans configured:
+- UserDetailsService – loads the user from your database.
+- PasswordEncoder – verifies the encoded password (typically BCrypt).
+Next step: Share your SecurityConfig.java and AuthService.java if you want me to check whether your database authentication flow is configured correctly.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+***************************
+APPLICATION FAILED TO START
+***************************
+Description:
+Parameter 1 of constructor in com.kulkarniGroups.OrderManagementSystem.security.AuthService required a bean of type 'com.kulkarniGroups.OrderManagementSystem.security.AuthUtil' that could not be found.
+Action:
+Consider defining a bean of type 'com.kulkarniGroups.OrderManagementSystem.security.AuthUtil' in your configuration.
+
+Fix -
+Spring is unable to find a Spring-managed bean of type AuthUtil when creating your AuthService.
+Most likely, your AuthUtil class is missing the @Component annotation.
+1. Check your AuthUtil class
+If it looks like this:
+public class AuthUtil {
+
+    public String generateToken(String username) {
+        // token generation logic
+    }
+}
+
+Add @Component:
+@Component
+public class AuthUtil {
+
+    public String generateToken(String username) {
+        // token generation logic
+    }
+}
+Import:
+import org.springframework.stereotype.Component;
+
+2. Why is this required?
+Your AuthService probably uses constructor injection:
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final AuthenticationManager authenticationManager;
+    private final AuthUtil authUtil;
+
+}
+
+Spring needs to create both dependencies before it can create AuthService.
+- AuthenticationManager → configured through your @Bean.
+- AuthUtil → needs to be registered as a Spring bean.
+@Component tells Spring to discover and manage this class automatically.
+3. One thing to verify
+Make sure AuthUtil is inside your application's component-scanning package:
+com.kulkarniGroups.OrderManagementSystem
+    |
+    |-- security
+    |     |-- AuthService.java
+    |     |-- AuthUtil.java
+    |     |-- WebSecurityConfig.java
+    |
+    |-- repository
+    |-- entity
+    |-- OrderManagementSystemApplication.java
+
+
+Try adding @Component and restarting the application.
+
+If AuthUtil is intended to be a utility class containing only static methods, the design can be different. But if you're injecting it into AuthService, making it a Spring-managed component is appropriate.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Error creating bean with name 'authController' defined in file
+[F:\IntellijWorkspace\OrderManagementSystem\target\classes\com\kulkarniGroups\OrderManagementSystem\controller\AuthController.class]:
+Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'authService' defined in file
+[F:\IntellijWorkspace\OrderManagementSystem\target\classes\com\kulkarniGroups\OrderManagementSystem\security\AuthService.class]:
+ Unsatisfied dependency expressed through constructor parameter 1: Error creating bean with name 'authUtil': Injection of autowired dependencies failed
+ Fix:
+ Spring bean initialization flow
+ Spring creates AuthUtil
+
+ Spring encounters @Value("${jwt.secret}")
+
+ Spring searches application.yml for jwt.secret
+
+ Property not found → Injection fails → AuthUtil bean fails
+
+ Currently, you have:
+ @Value("${jwt.secret}")
+ private String jwtSecretKey;
+
+
+ Spring is looking for jwt.secret, which doesn't exist in your YAML.
+
+ Change it to:
+ @Value("${security.jwt.secret}")
+ private String jwtSecretKey;
+
+
+ That's the primary issue.
+
+ ------------------------------------------------------------------------------------------------------------------------------------------

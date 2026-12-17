@@ -4,11 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -33,6 +37,14 @@ public class WebSecurityConfig {
 
     private final PasswordEncoder passwordEncoder;
 
+    /*
+    Your WebSecurityConfig will have three beans
+    Bean	                Responsibility
+    SecurityFilterChain 	Defines endpoint access rules
+    AuthenticationManager	Authenticates users
+    PasswordEncoder	        Encodes and verifies passwords  - defined in Auth Controller
+     */
+
 
     //    @Bean
 //    public SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity) throws Exception {
@@ -56,19 +68,29 @@ public class WebSecurityConfig {
 //            */
 //    }
 
+
         //defining rules
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity)
                 throws Exception {
 
             httpSecurity
+                    .csrf( httpSecurityCsrfConfigurer -> httpSecurityCsrfConfigurer.disable())
+                    .sessionManagement(httpSecuritySessionManagementConfigurer ->
+                            httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth -> auth
-                            .requestMatchers(HttpMethod.GET, "/orders", "/orders/**").permitAll()
+                            .requestMatchers("/auth/**").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/orders", "/orders/**" ).permitAll()
                             .requestMatchers("/createorder", "/updateorder/**", "/deleteorder/**")
                             .hasRole("ADMIN")
-                            .anyRequest().authenticated()
-                    )
-                    .formLogin(Customizer.withDefaults());
+//                            .anyRequest().authenticated()
+                                    .anyRequest().permitAll()
+                    );
+//                    .formLogin(Customizer.withDefaults());
+            /*
+            Since I am not logging in through forms, and using postman to hit the end point, commented the '.formLogin(Customizer.withDefaults())'
+            Also, dont need session security and csrf security is not needed for now and using stateless.
+             */
 
             return httpSecurity.build();
         }
@@ -94,6 +116,19 @@ public class WebSecurityConfig {
             //InMemoryUserDetailsManager - in build method. This method implements UserDetailsManager and internally calls loadUserByUsername method.
         }
 
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration) throws Exception {
+
+        return configuration.getAuthenticationManager();
+    }
+
+
+    /*
+    1. SecurityFilterChain – defines which endpoints are public and which require authentication/authorization.
+    2. AuthenticationManager – handles authentication requests by delegating to the configured authentication provider.
+     */
 
 
 }

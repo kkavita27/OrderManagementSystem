@@ -1,5 +1,7 @@
 server:
   port: 8082
+  servlet:
+    context-path: /api/v1
 
 spring:
   datasource:
@@ -13,18 +15,22 @@ spring:
     name: OrderService
     environment: qa
 
-  server:
-    servlet:
-      context-path: /api/v1
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
 
  #security-config
-  security:
-    user:
-      name: kavita
-      password: kavita123#
+#  security:
+#    user:
+#      name: kavita
+#      password: kavita123#
 
-    jwt:
-      secret: "aeiuheraheh230a39nwdk23pjw2323kdnf"
+security:
+  jwt:
+    secret: "aeiuheraheh230a39nwdk23pjw2323kdnf"
 
   logging:
     level:
