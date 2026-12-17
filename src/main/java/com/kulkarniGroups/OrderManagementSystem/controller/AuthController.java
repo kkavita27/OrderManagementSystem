@@ -26,7 +26,13 @@ This is very common in Spring Security and JWT-based authentication applications
  */
 public class AuthController {
 
+
     private final AuthService authService;
+
+    /*
+    Creating a login end point here, cause the request is going to come from http rest api. So mapping would be /auth/login
+
+     */
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO loginRequestDTO){

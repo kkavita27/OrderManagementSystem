@@ -23,6 +23,9 @@ spring:
       name: kavita
       password: kavita123#
 
+    jwt:
+      secret: "aeiuheraheh230a39nwdk23pjw2323kdnf"
+
   logging:
     level:
       org:
